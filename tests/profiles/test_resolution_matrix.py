@@ -5332,6 +5332,7 @@ def test_forced_tool_choice_support_follows_the_model_on_every_route(provider_na
 @pytest.mark.parametrize(
     'model_name',
     [
+        'minimax-m4',
         'minimax-m3.1-flash',
         'minimax-m2.7',
         'minimax-m2.7-highspeed',
@@ -5343,7 +5344,7 @@ def test_forced_tool_choice_support_follows_the_model_on_every_route(provider_na
     ],
 )
 def test_minimax_always_thinking(model_name: str):
-    """M3.1-Flash and the M2 family reject turning thinking off; the `-highspeed` ids take their base model's flags."""
+    """M4, M3.1-Flash and the M2 family reject turning thinking off; the `-highspeed` ids take their base model's flags."""
     profile = minimax_model_profile(model_name)
     assert profile is not None
     assert _normalize(profile) == snapshot(

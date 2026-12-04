@@ -12,6 +12,7 @@ from pydantic_ai.profiles._special_tokens import special_token_route_profile
 from pydantic_ai.profiles.amazon import amazon_model_profile
 from pydantic_ai.profiles.groq import groq_model_profile
 from pydantic_ai.profiles.inclusionai import inclusionai_model_profile
+from pydantic_ai.profiles.minimax import minimax_model_profile
 from pydantic_ai.profiles.mistral import mistral_model_profile
 from pydantic_ai.profiles.nvidia import nvidia_model_profile
 from pydantic_ai.profiles.openai import OpenAIJsonSchemaTransformer, OpenAIModelProfile, openai_model_profile
@@ -175,7 +176,8 @@ class OpenAICompatibleProvider(_OpenAISDKProvider):
             profile: The model profile for the service's models. A `ModelProfile` is merged over the default for
                 every model, and a function from the model name to a profile replaces it. The default gives a
                 `vendor/model` name that vendor's profile, and any other name the profile OpenAI-compatible
-                APIs share, without the features only OpenAI's own API supports.
+                APIs share, without the features only OpenAI's own API supports. On MiniMax's own API, the bare
+                `MiniMax-M4` id gets that model's reasoning effort settings.
             canonical_system: The [`canonical_system`][pydantic_ai.providers.Provider.canonical_system] of the
                 stateless signed or encrypted data the service returns. Defaults to `name`. Set it to another
                 provider's canonical system only when that provider's keys verify this service's data, as for a
@@ -230,5 +232,16 @@ class OpenAICompatibleProvider(_OpenAISDKProvider):
         override = self._model_profile_override
         if callable(override):
             return override(model_name)
-        default = self.model_profile(model_name)
+        if model_name.lower() == 'minimax-m4' and self.client.base_url.host in ('api.minimax.io', 'api.minimax.cn'):
+            # MiniMax publishes a bare model id. Only its own API guarantees these five effort values.
+            default = merge_profile(
+                minimax_model_profile(model_name),
+                OpenAIModelProfile(
+                    openai_reasoning_efforts=frozenset(('low', 'medium', 'high', 'xhigh', 'max')),
+                    openai_chat_supports_max_reasoning_effort=True,
+                    openai_responses_supports_max_reasoning_effort=True,
+                ),
+            )
+        else:
+            default = self.model_profile(model_name)
         return default if override is None else merge_profile(default, override)

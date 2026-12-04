@@ -485,6 +485,10 @@ If the service returns responses that don't match the OpenAI API, such as tool c
 
 [`OpenAIProvider`][pydantic_ai.providers.openai.OpenAIProvider] also takes a `base_url`, but it's for OpenAI itself, or a transparent proxy to it: it assumes OpenAI's models and features, and sends OpenAI's encrypted reasoning and compaction items to the endpoint.
 
+### MiniMax
+
+Pass `MiniMax-M4` to [`OpenAIChatModel`][pydantic_ai.models.openai.OpenAIChatModel] or [`OpenAIResponsesModel`][pydantic_ai.models.openai.OpenAIResponsesModel] with an [`OpenAICompatibleProvider`][pydantic_ai.providers.openai_compatible.OpenAICompatibleProvider] pointed at `https://api.minimax.io/v1` or `https://api.minimax.cn/v1`. The [`thinking`][pydantic_ai.settings.ModelSettings.thinking] setting accepts `low`, `medium`, `high`, `xhigh`, and `max`. M4 always reasons, so `False` selects `low`. Omitting the setting leaves the effort at MiniMax's default. See the [MiniMax API reference](https://platform.minimax.io/docs/api-reference/text-openai-api).
+
 ### Oracle Cloud Infrastructure (OCI) Generative AI {#oci-generative-ai}
 
 [OCI Generative AI](https://docs.oracle.com/en-us/iaas/Content/generative-ai/home.htm) serves an [OpenAI-compatible API](https://docs.oracle.com/en-us/iaas/Content/generative-ai/openai-compatible-api.htm) at `https://inference.generativeai.<region>.oci.oraclecloud.com/openai/v1`. Create a [Generative AI API key](https://docs.oracle.com/en-us/iaas/Content/generative-ai/api-keys.htm) in the region of the model you want to use, and pass it as `api_key`:

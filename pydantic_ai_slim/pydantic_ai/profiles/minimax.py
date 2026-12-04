@@ -4,6 +4,7 @@ from . import InlineDefsJsonSchemaTransformer, ModelProfile
 
 _ALWAYS_THINKING_MODELS = frozenset(
     {
+        'minimax-m4',
         'minimax-m3.1-flash',
         'minimax-m2.7',
         'minimax-m2.7-highspeed',
